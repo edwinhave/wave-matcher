@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Physics Theory Game</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; text-align: center; padding: 20px; }
+        .container { display: flex; justify-content: center; gap: 20px; margin-top: 30px; }
+        
+        .drop-zone {
+            width: 250px; min-height: 200px; background: #ffffff; border: 3px dashed #3498db;
+            border-radius: 15px; padding: 10px; transition: 0.3s;
+        }
+        .drop-zone h3 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .drop-zone.hover { background: #e1f5fe; border-color: #2980b9; }
+
+        .items-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 30px auto; max-width: 800px; }
+        
+        .draggable {
+            padding: 12px 20px; background: #34495e; color: white; border-radius: 8px;
+            cursor: grab; font-weight: bold; user-select: none; transition: 0.2s;
+        }
+        .draggable:active { cursor: grabbing; transform: scale(0.95); }
+        .draggable.correct { background: #27ae60 !important; cursor: default; }
+        
+        #message { margin-top: 20px; font-weight: bold; font-size: 1.2em; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+    <h1>Uji Teori: Bunyi, Getaran & Gelombang</h1>
+    <p>Tarik kartu konsep di bawah ini ke kategori yang benar!</p>
+
+    <div class="items-container" id="items">
+        <div class="draggable" draggable="true" id="item1" data-target="getaran">Bandul Jam</div>
+        <div class="draggable" draggable="true" id="item2" data-target="gelombang">Tsunami</div>
+        <div class="draggable" draggable="true" id="item3" data-target="bunyi">Gema & Gaung</div>
+        <div class="draggable" draggable="true" id="item4" data-target="getaran">Senar Gitar Dipetik</div>
+        <div class="draggable" draggable="true" id="item5" data-target="gelombang">Sinar Matahari</div>
+        <div class="draggable" draggable="true" id="item6" data-target="bunyi">Ultrasonik</div>
+        <div class="draggable" draggable="true" id="item7" data-target="gelombang">Riak Air Kolam</div>
+        <div class="draggable" draggable="true" id="item8" data-target="bunyi">Desibel (dB)</div>
+    </div>
+
+    <div class="container">
+        <div class="drop-zone" id="getaran">
+            <h3>GETARAN</h3>
+            <p><small>Gerak bolak-balik titik setimbang</small></p>
+        </div>
+        <div class="drop-zone" id="gelombang">
+            <h3>GELOMBANG</h3>
+            <p><small>Energi yang merambat</small></p>
+        </div>
+        <div class="drop-zone" id="bunyi">
+            <h3>BUNYI</h3>
+            <p><small>Gelombang mekanik longitudinal</small></p>
+        </div>
+    </div>
+
+    <div id="message"></div>
+
+    <script>
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        let correctCount = 0;
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('hover');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('hover');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('hover');
+                const draggedItem = document.querySelector('.dragging');
+                
+                // Cek apakah target drop sesuai dengan data-target item
+                if (draggedItem.dataset.target === zone.id) {
+                    zone.appendChild(draggedItem);
+                    draggedItem.classList.add('correct');
+                    draggedItem.setAttribute('draggable', 'false');
+                    correctCount++;
+                    checkWin();
+                } else {
+                    alert("Kurang tepat! Coba pelajari lagi teorinya.");
+                }
+            });
+        });
+
+        function checkWin() {
+            if (correctCount === draggables.length) {
+                document.getElementById('message').innerText = "Luar Biasa! Kamu memahami konsep dasarnya! 🎉";
+            }
+        }
+    </script>
+</body>
+</html>
